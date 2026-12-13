@@ -322,6 +322,64 @@ def script_hub():
     c.image.save(ROOT / "docs/script-hub.png", optimize=True)
 
 
+def autoload_modern():
+    colors = theme("Retro98")
+    c = Canvas((1280, 720), colors, "#F0EDDF")
+    c.icon("load", 40, 30, 4)
+    c.text(104, 34, "RETROBOX / CARREGAR AO ABRIR", "Accent", 26)
+    c.text(106, 72, f"v{VERSION}  /  save aplicado sozinho ao abrir o script  /  visual retrô moderno", "Muted", 13)
+    c.window((40, 112, 1240, 680), "Meu Script", "retrobox")
+    # Pixel glint crossing the title bar.
+    for index, alpha in enumerate((60, 110, 60)):
+        x = 760 + index * 8
+        band = Image.new("RGBA", (8 if index == 1 else 6, 34), colors["Highlight"] + (alpha,))
+        c.image.paste(band, (x, 116), band)
+    # Sidebar with the elastic pip on the active tab.
+    tabs = [("home", "Funções", False), ("settings", "Configurações", True)]
+    for index, (icon, name, active) in enumerate(tabs):
+        y = 196 + index * 44
+        c.bevel((54, y, 230, y + 34), "Accent" if active else "Surface")
+        if active:
+            c.rect((54, y + 8, 57, y + 26), "AccentText")
+        c.icon(icon, 62, y + 5, 2, "AccentText" if active else "Text")
+        c.text(92, y + 9, name, "AccentText" if active else "Text", 13)
+    # Configurations section with the new toggle.
+    x1, x2 = 250, 1220
+    c.rect((x1, 160, x2, 520), "Surface", outline="Border")
+    c.icon("folder", x1 + 14, 174, 1, "Accent")
+    c.text(x1 + 38, 172, "CONFIGURAÇÕES", "Muted", 12)
+    c.rect((x1 + 14, 193, x1 + 32, 195), "Accent")
+    c.text(x1 + 14, 210, "Saves gravados podem ser carregados em outra execução.", "Muted", 12)
+    c.text(x1 + 14, 240, "Saves disponíveis", "Text", 14)
+    c.bevel((x1 + 14, 264, x2 - 14, 294), "Inset", sunken=True)
+    c.text(x1 + 26, 271, "normal", "Text", 13)
+    c.icon("chevron-down", x2 - 34, 274, 1, "Text")
+    widths = [(x1 + 14, x1 + 320, "Salvar", False), (x1 + 330, x1 + 636, "Carregar", True), (x1 + 646, x2 - 14, "Excluir", False)]
+    for bx1, bx2, name, pressed in widths:
+        c.bevel((bx1, 308, bx2, 338), "Inset" if pressed else "Surface", sunken=pressed)
+        c.text((bx1 + bx2) // 2, 315, name, "Text", 13, anchor="ma")
+    c.text(x1 + 330, 344, "pressão estilo Win98", "Muted", 10)
+    wash = Image.new("RGBA", (x2 - x1 - 16, 82), colors["Highlight"] + (115,))
+    c.image.paste(wash, (x1 + 8, 370), wash)
+    c.icon("load", x1 + 14, 384, 2, "Text")
+    c.text(x1 + 46, 382, "Carregar ao abrir", "Text", 15)
+    c.text(x1 + 46, 408, "Ao abrir o script, aplicar: normal", "Muted", 12)
+    c.bevel((x2 - 46, 382, x2 - 16, 410), "Inset")
+    c.icon("check", x2 - 39, 390, 1, "Accent")
+    c.text(x1 + 14, 470, "Na próxima execução o save \"normal\" é aplicado sozinho e as funções salvas ligam pelos callbacks.", "Muted", 12)
+    # Notification after automatic loading.
+    c.rect((250, 540, 640, 620), "Surface", outline="Border")
+    c.rect((250, 540, 254, 620), "Success")
+    c.icon("load", 264, 552, 1, "Text")
+    c.text(286, 550, "Configuração aplicada", "Text", 13)
+    c.text(264, 580, "normal", "Muted", 12)
+    c.rect((254, 617, 254 + 250, 619), "Success")
+    c.text(660, 560, "Hover suave nos controles, marcador nas seções,", "Muted", 12)
+    c.text(660, 580, "indicador elástico nas abas e brilho em pixel no título.", "Muted", 12)
+    c.text(40, 700, "Composição ilustrativa (tema Retro98); Modern=false mantém o visual clássico.", "Muted", 12)
+    c.image.save(ROOT / "docs/autoload-modern.png", optimize=True)
+
+
 if __name__ == "__main__":
     PACKAGE.pixel_catalog()
     PACKAGE.visual_concept()
@@ -331,4 +389,5 @@ if __name__ == "__main__":
     refined_controls()
     feedback_center()
     script_hub()
+    autoload_modern()
     print(f"Documentation images regenerated for RetroBox {VERSION}")

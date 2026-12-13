@@ -1,6 +1,10 @@
 <p align="center"><img src="assets/retrobox-banner.svg" alt="RetroBox — interfaces retrô, componentes e runtime em Luau" width="100%"></p>
 
-**Novo na 2.13:** [Central de Ideias](RetroBox-UI-v1.1.0/retrobox-ui/docs/FEEDBACK-HUB.md) com visual de produto — cabeçalho próprio, cartões de categoria, etapas numeradas, barra de caracteres e confirmação de envio — e [Script Hub](RetroBox-UI-v1.1.0/retrobox-ui/docs/SCRIPT-HUB.md) com pílulas de status, selo AQUI e luz de execução. [Relatório](RetroBox-UI-v1.1.0/retrobox-ui/docs/RELEASE-2.13.md).
+**Novo na 2.14:** [Carregar ao abrir](RetroBox-UI-v1.1.0/retrobox-ui/docs/AUTOLOAD.md) — escolha um save em Configurações e ele é aplicado sozinho sempre que o script abrir — e um visual retrô mais moderno: pressão estilo Win98, realce nos controles, abas e seções animadas e brilho em pixel no título. [Relatório](RetroBox-UI-v1.1.0/retrobox-ui/docs/RELEASE-2.14.md).
+
+<p align="center"><img src="RetroBox-UI-v1.1.0/retrobox-ui/docs/autoload-modern.png" alt="Carregar ao abrir na RetroBox 2.14" width="100%"></p>
+
+**2.13:** [Central de Ideias](RetroBox-UI-v1.1.0/retrobox-ui/docs/FEEDBACK-HUB.md) com visual de produto — cabeçalho próprio, cartões de categoria, etapas numeradas, barra de caracteres e confirmação de envio — e [Script Hub](RetroBox-UI-v1.1.0/retrobox-ui/docs/SCRIPT-HUB.md) com pílulas de status, selo AQUI e luz de execução. [Relatório](RetroBox-UI-v1.1.0/retrobox-ui/docs/RELEASE-2.13.md).
 
 <p align="center"><img src="RetroBox-UI-v1.1.0/retrobox-ui/docs/feedback-center.png" alt="Central de Ideias da RetroBox 2.13" width="100%"></p>
 
@@ -10,7 +14,7 @@
 
 # RetroBox UI
 
-<p align="center"><img src="assets/retrobox-badges.svg" alt="RetroBox 2.13.0 · API 2 · 12 temas · 76 pixel icons · MIT" width="795"></p>
+<p align="center"><img src="assets/retrobox-badges.svg" alt="RetroBox 2.14.0 · API 2 · 12 temas · 76 pixel icons · MIT" width="795"></p>
 
 [![Validação](https://github.com/ManoGustavo02/RetroBox/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/ManoGustavo02/RetroBox/actions/workflows/validate.yml)
 
@@ -20,7 +24,7 @@ Biblioteca de GUI em Luau para scripts executados no cliente Roblox por executor
 
 [English](README.en.md) · [Começar](RetroBox-UI-v1.1.0/retrobox-ui/README.md) · [API](RetroBox-UI-v1.1.0/retrobox-ui/docs/API.md) · [Script Hub](RetroBox-UI-v1.1.0/retrobox-ui/docs/SCRIPT-HUB.md) · [Exemplos](RetroBox-UI-v1.1.0/retrobox-ui/examples) · [Segurança](SECURITY.md)
 
-> **RetroBox 2.13.0 · API 2** — distribuição da conta **ManoGustavo02**. Designer offline com blocos e exportação Luau; idiomas automáticos, formulários, componentes reutilizáveis, CardGrid e diagnóstico do catálogo. Os testes de lógica não substituem a conferência visual no executor. [Histórico e validação](RetroBox-UI-v1.1.0/retrobox-ui/docs/VALIDATION.md).
+> **RetroBox 2.14.0 · API 2** — distribuição da conta **ManoGustavo02**. Designer offline com blocos e exportação Luau; idiomas automáticos, formulários, componentes reutilizáveis, CardGrid e diagnóstico do catálogo. Os testes de lógica não substituem a conferência visual no executor. [Histórico e validação](RetroBox-UI-v1.1.0/retrobox-ui/docs/VALIDATION.md).
 
 <p align="center"><img src="RetroBox-UI-v1.1.0/retrobox-ui/docs/boot-screen.png" alt="Sequência da tela de boot da RetroBox 2.12" width="100%"></p>
 
@@ -62,7 +66,7 @@ Este endereço permanente resolve as próximas atualizações compatíveis da AP
 ```lua
 local RetroBox = loadstring(game:HttpGet(
     "https://raw.githubusercontent.com/ManoGustavo02/RetroBox/main/dist/bootstrap/v2.lua"
-))({Channel = "stable", MinVersion = "2.13.0"})
+))({Channel = "stable", MinVersion = "2.14.0"})
 ```
 
 Monte os componentes na sequência padrão da library:

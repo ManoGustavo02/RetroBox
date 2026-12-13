@@ -1,3 +1,13 @@
+# Validação · RetroBox UI 2.14.0
+
+- **647/647 testes de lógica**, incluindo **46 exemplos** pelo bootstrap real (novo `autoload-modern`). As **6 novas regressões** cobrem: save marcado aplicado na execução seguinte depois que o script cria os controles, com callbacks disparados e notificação; `AutoLoad=false` + `ApplyAutoLoad`; marcador limpo ao excluir o save; interruptor de Configurações refletindo o save selecionado e desativado sem armazenamento em arquivo; `Storage` próprio com `GetAutoLoad`/`SetAutoLoad`; pressão Win98, realce nos controles, marcador de seção, indicador de aba, brilho do título e `Modern=false`; e a correção do Dropdown (opção de baixo com coordenadas deslocadas, evento da lista antes ou depois do global, e clique realmente fora ainda fechando).
+- **12/12 exemplos do prompt** com o prompt 2.14.0 (o novo simula duas execuções com arquivos do executor), **2/2 testes Python** do pipeline, **26 manifests**, migração de origem, links/assets, incorporação estável e Designer (`--check`) conferidos.
+- Runtime: **955734 bytes**, SHA-256 **609cceba36eb36007a0a153dc5b47376368256a19ca87aaf6eeabe4b6785e9c2**. Stable/Preview 2.14.0; bootstrap e releases anteriores preservados.
+
+Arquivos do executor, tempo, tweens e geometria são simulados; não há renderer Roblox neste ambiente. [Relatório](RELEASE-2.14.md) · [Guia](AUTOLOAD.md).
+
+---
+
 # Validação · RetroBox UI 2.13.0
 
 - **641/641 testes de lógica**, incluindo os 45 exemplos pelo bootstrap real. As **5 novas regressões** cobrem cabeçalho, cartões e etapas (estado ativo/concluído/próximo, ✓, trilho, contraste do texto contra o fundo real), barra de caracteres nos três estados, painel de confirmação e **Escrever outra**, geometria do painel e das etapas em 1280×720 e 320×600 com escala .75, TextScale 1.4 e PT/EN, e no Script Hub as pílulas de status, o selo AQUI e a luz de execução com contraste em todos os temas.

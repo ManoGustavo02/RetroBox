@@ -85,5 +85,19 @@ if centerStart then
  assert(hub:GetStatus().State=='Sent' and hub.Launcher.Success.Visible)
  clean(hub.Window);print('PASS prompt 2.13 example: ideas center launcher, explicit transport and confirmation')
 end
-local total=8+(start and 1 or 0)+(bootStart and 1 or 0)+(centerStart and 1 or 0)
+local autoStart=prompt:find('Exemplo funcional de carregar ao abrir da 2.14.0',1,true)
+if autoStart then
+ local fs={}
+ readfile=function(path) return assert(fs[path],'File not found') end;writefile=function(path,text) fs[path]=text end
+ makefolder=function() end;isfile=function(path) return fs[path]~=nil end;isfolder=function() return true end
+ code=example('Exemplo funcional de carregar ao abrir da 2.14.0')
+ local first=assert(load(code..'\nreturn window','@prompt-autoload'))();Mock.pump()
+ first:SetFlags({['modo-demo']=true,velocidade=60},{Silent=true});assert(first:SaveConfig('normal') and first:SetAutoLoadConfig('normal'))
+ clean(first)
+ local second=assert(load(code..'\nreturn window','@prompt-autoload'))();Mock.pump()
+ assert(second.AutoLoadedConfig=='normal' and second:GetFlag('modo-demo')==true and second:GetFlag('velocidade')==60)
+ clean(second);readfile=nil;writefile=nil;makefolder=nil;isfile=nil;isfolder=nil
+ print('PASS prompt 2.14 example: saved configuration applied on the next execution')
+end
+local total=8+(start and 1 or 0)+(bootStart and 1 or 0)+(centerStart and 1 or 0)+(autoStart and 1 or 0)
 print(total..'/'..total..' prompt examples passed with mocked HTTP and no executor files')

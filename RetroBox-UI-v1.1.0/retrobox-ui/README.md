@@ -1,6 +1,10 @@
 # RetroBox UI
 
-**Novo na 2.13:** [Central de Ideias](docs/FEEDBACK-HUB.md) e [Script Hub](docs/SCRIPT-HUB.md) refinados. [Detalhes](docs/RELEASE-2.13.md).
+**Novo na 2.14:** [Carregar ao abrir e visual retrô moderno](docs/AUTOLOAD.md). [Detalhes](docs/RELEASE-2.14.md) · [Demonstração](examples/autoload-modern.lua).
+
+![Carregar ao abrir](docs/autoload-modern.png)
+
+**2.13:** [Central de Ideias](docs/FEEDBACK-HUB.md) e [Script Hub](docs/SCRIPT-HUB.md) refinados. [Detalhes](docs/RELEASE-2.13.md).
 
 ![Central de Ideias](docs/feedback-center.png)
 
