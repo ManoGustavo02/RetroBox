@@ -1,3 +1,11 @@
+# Preparação e publicação · RetroBox 2.14.0
+
+Carregar ao abrir em Configurações, visual retrô moderno e correção do Dropdown. [Relatório](../RetroBox-UI-v1.1.0/retrobox-ui/docs/RELEASE-2.14.md) · [Validação](../RetroBox-UI-v1.1.0/retrobox-ui/docs/VALIDATION.md).
+
+Conferidos localmente: 647 testes de lógica, 46 exemplos, 12 exemplos do prompt, dois Python e 26 manifests. Runtime: 955734 bytes; SHA-256 `609cceba36eb36007a0a153dc5b47376368256a19ca87aaf6eeabe4b6785e9c2`. Consumidores Stable/Preview recebem a edição ao reexecutar.
+
+---
+
 # Preparação e publicação · RetroBox 2.13.0
 
 Central de Ideias e Script Hub refinados, sem mudança de API. [Relatório](../RetroBox-UI-v1.1.0/retrobox-ui/docs/RELEASE-2.13.md) · [Validação](../RetroBox-UI-v1.1.0/retrobox-ui/docs/VALIDATION.md).

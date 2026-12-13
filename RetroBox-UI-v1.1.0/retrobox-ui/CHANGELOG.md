@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.14.0 · 2026-12-13
+
+- Configurações: Carregar ao abrir aplica um save escolhido sempre que o script abre, disparando os callbacks; a escolha fica em autoload.json e é limpa ao excluir o save.
+- API: SetAutoLoadConfig, GetAutoLoadConfig, ApplyAutoLoad, AutoLoadedConfig e opção AutoLoad; Storage próprio com GetAutoLoad/SetAutoLoad opcionais.
+- Visual retrô moderno: pressão estilo Win98, realce ao passar o mouse nos controles, marcador animado nas seções, indicador elástico nas abas, entrada de página fluida e brilho em pixel no título.
+- Modern=false e SetModern mantêm o visual clássico; efeitos seguem tema e preferências de movimento.
+- Correção: no Dropdown, clicar nas últimas opções não selecionava e fechava a lista quando a posição do mouse vinha deslocada (faixa superior do Roblox). O fechamento por clique fora agora espera os eventos da própria lista.
+
 ## 2.13.0 · 2026-11-01
 
 - Central de Ideias: cabeçalho com faixa e ícone em bloco; cartões de categoria com ícone em bloco, borda de destaque, faixa superior animada e ✓ no selecionado.

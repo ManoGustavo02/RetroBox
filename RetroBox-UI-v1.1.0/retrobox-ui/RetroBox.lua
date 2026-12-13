@@ -1,4 +1,4 @@
--- RetroBox UI 2.13.0 | Mano Gustavo | MIT License
+-- RetroBox UI 2.14.0 | Mano Gustavo | MIT License
 -- Standalone GUI library for Roblox client executors.
 -- Load the raw GitHub source with loadstring(game:HttpGet(URL))().
 
@@ -9,7 +9,7 @@ local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
 local TextService = game:GetService("TextService")
 
-local Library = { Version = "2.13.0", Themes = {}, Windows = {} }
+local Library = { Version = "2.14.0", Themes = {}, Windows = {} }
 local Window = {}; Window.__index = Window
 local Tab = {}; Tab.__index = Tab
 local Section = {}; Section.__index = Section
@@ -2643,6 +2643,12 @@ function Section:AddDropdown(options)
     },{ ScrollBarImageColor3="Border" })
     list(self._window,results,3)
     self._optionConnections = {}
+    -- Pointer presses that reach the list itself. The window decides whether a
+    -- press was outside only after these GUI events had a chance to arrive,
+    -- so a coordinate offset (top-bar inset) never closes the list early.
+    self._pointerAt = -math.huge
+    local function markPointer(input) if pointer(input) then self._pointerAt = os.clock() end end
+    for _, object in ipairs({self.Frame, header, panel, search, results}) do connect(self,object.InputBegan,markPointer) end
     function self:_normalize(value)
         if self.Multi then
             assert(type(value) == "table", "Multi dropdown value must be an array")
@@ -2703,6 +2709,7 @@ function Section:AddDropdown(options)
                         self:SetValue(name); self:SetOpen(false)
                     end
                 end
+                table.insert(self._optionConnections,item.InputBegan:Connect(function(input) if pointer(input) then self._pointerAt=os.clock() end end))
                 local connection=item.Activated:Connect(activateOption)
                 if self._window._registerFocus then self._window:_registerFocus(item,activateOption) end
                 table.insert(self._optionConnections,connection)
@@ -4935,7 +4942,15 @@ function Window:_inputBegan(input,processed)
             return
         end
     end
-    if pointer(input) and self._openDropdown and not inside(self._openDropdown.Frame,point(input)) then self._openDropdown:SetOpen(false) end
+    if pointer(input) and self._openDropdown and not inside(self._openDropdown.Frame,point(input)) then
+        -- The list's own InputBegan may arrive just before or after this one.
+        local dropdown=self._openDropdown; local pressed=os.clock()
+        task.delay(0,function()
+            if dropdown.Destroyed or not dropdown.Open or self._openDropdown~=dropdown then return end
+            if (dropdown._pointerAt or -math.huge)>=pressed-.02 then return end
+            dropdown:SetOpen(false)
+        end)
+    end
     if processed or UserInputService:GetFocusedTextBox() then return end
     local value=inputBinding(input)
     if value==self.ToggleKey and value~=Enum.KeyCode.Unknown then self:Toggle(); return end
@@ -12368,7 +12383,7 @@ end
 -- BEGIN RETRO290 NEWS
 -- Built-in release notes are owned by the library; consumers only set ScriptUpdates.
 do
-    local official=HttpService:JSONDecode([==[[{"Id":"retrobox-2.13.0","Version":"2.13.0","Date":"2026-11-01","Title":{"pt-BR":"Central de Ideias e Script Hub refinados","en-US":"Refined Ideas Center and Script Hub"},"Description":{"pt-BR":"- Central de Ideias com cabeçalho próprio, cartões de categoria com ícone em bloco, borda de destaque e ✓ no selecionado.\n- Navegação em etapas numeradas (Mensagem, Diagnóstico, Revisar) com ✓ nas concluídas, trilho de progresso e botão Revisar primário.\n- Barra de caracteres sob a mensagem (abaixo do mínimo, dentro do limite, acima do limite) e transição suave entre etapas.\n- Painel de confirmação após o Discord aceitar o envio, com Escrever outra.\n- Script Hub: status dos scripts em pílulas coloridas, selo AQUI no jogo da sessão e luz de status no painel de execução.","en-US":"- Ideas Center gets its own header, category cards with icon tiles, accent outline and a check on the selected one.\n- Numbered step navigation (Message, Diagnostics, Review) with checks on finished steps, a progress rail and a primary Review button.\n- Length bar under the message (below minimum, within limit, over limit) and smooth page transitions.\n- Confirmation panel once Discord accepts the submission, with Write another.\n- Script Hub: colored status pills, a HERE tag on the session's game and a status light in the execution dock."}},{"Id":"retrobox-2.12.0","Version":"2.12.0","Date":"2026-11-01","Title":{"pt-BR":"Nova tela de inicialização","en-US":"New boot screen"},"Description":{"pt-BR":"- Tela de boot estilo terminal retrô ao abrir: emblema pixel que se materializa, título digitado, log com [ OK ], barra em blocos, varredura CRT e cursor piscando.\n- Duração padrão de 2 s (LoadingScreen={Duration=.6–8}); clique, Enter, Espaço ou Esc pulam; a saída fecha a tela como um monitor CRT e revela a janela.\n- Personalize Title, Subtitle, Message e até 8 Steps; OnComplete(skipped) avisa o fim; window:ShowBootScreen reproduz a sequência.\n- Style='Card' mantém o carregamento anterior; Reduced Motion mostra uma versão estática curta. O script nunca espera pela animação.\n- Imagens da documentação atualizadas para a versão atual, com novas ilustrações do boot e dos componentes 2.11.","en-US":"- Retro terminal boot screen on open: materializing pixel emblem, typed title, [ OK ] log, block progress bar, CRT sweep and blinking cursor.\n- 2 s default (LoadingScreen={Duration=.6–8}); click, Enter, Space or Esc skip it; the exit folds like a CRT monitor and reveals the window.\n- Customize Title, Subtitle, Message and up to 8 Steps; OnComplete(skipped) reports the end; window:ShowBootScreen replays it.\n- Style='Card' keeps the previous loader; Reduced Motion shows a short static version. Scripts never wait for the animation.\n- Documentation images refreshed for the current version, with new boot and 2.11 component illustrations."}},{"Id":"retrobox-2.11.0","Version":"2.11.0","Date":"2026-11-01","Title":{"pt-BR":"Movimento refinado e novos componentes","en-US":"Refined motion and new components"},"Description":{"pt-BR":"- Novos componentes: Segmented com indicador deslizante, RangeSlider de dois polos, Number com -/+ e repetição ao segurar, Callout informativo e CodeBlock com números de linha e Copiar.\n- Animador central com curvas Back/Quint: abertura com linha CRT, pulso de clique nos botões, check com salto e seleção com elasticidade.\n- Notificações ganham barra de tempo restante, independente da velocidade das animações; Timer=false a oculta.\n- Movimento respeita Reduced Motion, intensidade Discreta/Desativada e Animated=false; hit boxes não mudam.\n- Novos tipos funcionam em perfis, busca, temas, formulários e componentes reutilizáveis. API 2 preservada.","en-US":"- New components: Segmented with sliding indicator, two-thumb RangeSlider, Number with -/+ and hold-to-repeat, informative Callout and CodeBlock with line numbers and Copy.\n- Central animator gains Back/Quint curves: CRT power-on line, button press pulse, bouncing check and elastic selection.\n- Notifications show a remaining-time bar that ignores animation speed; Timer=false hides it.\n- Motion honours Reduced Motion, Subtle/Off intensity and Animated=false without moving hit boxes.\n- New types support profiles, search, themes, forms and reusable components. API 2 preserved."}},{"Id":"retrobox-2.10.0","Version":"2.10.0","Date":"2026-10-28","Title":{"pt-BR":"Central de Ideias própria e Novidades sem avisos","en-US":"Dedicated Ideas Center and passive update history"},"Description":{"pt-BR":"- Central de Ideias com launcher próprio: cartões de categoria, mensagem, diagnóstico opcional e revisão do envio.\n- Painel de jogo, jogador e status; layout adaptável e nomes alinhados, preservando API, temas e traduções.\n- Novidades fica somente como histórico: sem contadores, etiquetas de não lida, botão de leitura ou avisos.\n- Perfis antigos não reativam indicadores; credenciais e rascunhos continuam fora dos perfis.\n- Prévia de diagnóstico permanece somente para leitura após atualizações da tela.","en-US":"- Dedicated Ideas Center launcher with category cards, message composer, optional diagnostics and submission review.\n- Game/player context and delivery status, adaptive layout and aligned labels; existing API, themes and localization retained.\n- Updates is a passive history: no unread counts, tags, mark-as-read buttons or alerts.\n- Legacy profiles cannot restore update badges; credentials and drafts remain outside profiles.\n- Diagnostic preview stays read-only after refresh."}},{"Id":"retrobox-2.9.0","Version":"2.9.0","Date":"2026-10-27","Title":{"pt-BR":"Novidades e relatos com diagnóstico","en-US":"Updates and diagnostic bug reports"},"Description":{"pt-BR":"- Área Novidades em todas as janelas, com histórico oficial da RetroBox e updates opcionais do script em fontes separadas.\n- Marcação de leitura por conteúdo, idioma PT/EN e persistência no perfil; conteúdo oficial não aceita substituição pela API pública.\n- Diagnóstico opcional na Central de Ideias: erro colado, código/tag, reprodução e seleção de registros disponíveis.\n- Captura de console explícita e limitada, prévia, cópia e remoção de padrões reconhecidos de segredo; anexos não entram nos perfis.\n- Limites do embed conferidos antes do envio, preservação de rascunho e encerramento seguro de captura e respostas tardias.","en-US":"- Updates in every window, with official RetroBox history and optional script updates in separate sources.\n- Content-based read markers, PT/EN and saved read state; public consumer APIs cannot replace official notes.\n- Optional Ideas Center diagnostics: pasted error, error tag, reproduction steps and selected available records.\n- Explicit bounded console capture, preview, copy and recognized-secret redaction; attachments stay out of profiles.\n- Embed limits checked before sending, draft preservation and managed capture/request cleanup."}},{"Id":"retrobox-2.8.0","Version":"2.8.0","Date":"2026-10-27","Title":{"pt-BR":"Central de Ideias","en-US":"Ideas Center"},"Description":{"pt-BR":"- Central de Ideias opt-in e independente do Script Hub, com categorias, formulário, prévia e PT/EN.\n- Jogo atual ou outro por ID/link; nome automático, identidade real e avatar HTTPS opcional.\n- Webhook Discord ou transporte customizado, confirmação, limites e duplicatas; nenhum envio na abertura.\n- Falhas e timeout mantêm o texto; respostas tardias não alteram GUI nova. Rascunho/credencial fora dos perfis.\n- Regressões de comunicação, idioma, ciclo de vida e layouts. API 2, bootstrap, Designer e releases anteriores preservados.","en-US":"- Standalone or attached Ideas Center with requests, suggestions, feedback and bug reports.\n- Current or selected game, real player identity, optional avatar and PT/EN preview.\n- Explicit Discord webhook or custom transport, confirmed delivery, cooldown and duplicate handling.\n- Draft preservation, timeout handling and safe cleanup; no send when opening."}},{"Id":"retrobox-2.7.0","Version":"2.7.0","Date":"2026-10-26","Title":{"pt-BR":"Acabamento visual, RGB e tema do Hub","en-US":"Visual polish, RGB and Hub theme"},"Description":{"pt-BR":"- Acabamento compartilhado: entrada coordenada de textos nas páginas, tela de preparação opcional, skeletons nativos e SetLoading para controles comuns.\n- RGB opt-in para títulos, descrições, valores e botões; contraste contextual, preferências de movimento e agendador compartilhado com ColorPickers.\n- Perfil independente de aparência por Hub, preset Launcher, botão Tema e editor de cores; snapshots persistentes e importação atômica.\n- Capas e metadados com placeholders, falha observável e fade de imagem; menus, tooltips e ícones acompanham a paleta local.\n- Orçamentos de efeitos, encerramento seguro ao ocultar/destruir/reexecutar e regressões adicionais. API 2, consumidores, bootstrap, Designer e releases anteriores preservados.","en-US":"- Shared visual polish, coordinated entrances, optional loading screens and native skeletons.\n- Optional RGB for titles, descriptions, values and buttons, respecting contrast and motion preferences.\n- Independent Hub appearance profiles, Launcher preset and palette editor.\n- Image placeholders and status, local theme integration and bounded managed effects."}},{"Id":"retrobox-2.6.0","Version":"2.6.0","Date":"2026-10-26","Title":{"pt-BR":"Identidade e animações","en-US":"Identity and animations"},"Description":{"pt-BR":"- Perfil observa LocalPlayer e Name/DisplayName/UserId, recupera inicialização tardia e confere identidade ao reabrir; avatar e tradução não bloqueiam nomes.\n- Respostas de avatar antigas são invalidadas; observers e referências da interface são liberados na destruição.\n- Feedback de botões, foco, seleção, abas, listas/cards, menus, tooltips, estatísticas, gráficos, Hub/HUD e etapas usam o animador central.\n- Gráficos/StatCards animam por padrão; Animated=false desliga movimento por controle. Arraste suavizado passa a ser padrão, respeitando saves e acessibilidade.\n- Geometria dos gráficos usa unidades lógicas, máscaras de progresso acompanham a transição e há orçamento de 96 segmentos animados por gráfico.\n- Novas regressões de identidade/movimento e demonstração nativa com dados fictícios. API 2, bootstrap, Designer e releases anteriores preservados.","en-US":"- Player profile follows real LocalPlayer identity, including delayed initialization and changes.\n- Stale avatar responses are discarded and observers are cleaned up.\n- Central animation system covers interactions, charts, statistics, Hubs and compact views.\n- Smooth dragging and animated charts by default, with accessibility and explicit opt-outs."}},{"Id":"retrobox-2.5.2","Version":"2.5.2","Date":"2026-10-21","Title":{"pt-BR":"Layout e interação do launcher","en-US":"Launcher layout and interaction"},"Description":{"pt-BR":"- Ordenação do Hub usa a camada de ContextMenu já existente, fora de ancestrais com recorte; respeita a janela e abre para cima quando necessário.\n- Botões do launcher reservam espaço pelo texto, fonte, escala e ícone reais; ações e filtros quebram em linhas quando necessário.\n- Cabeçalhos tradicionais compartilham o cálculo de informação, fixação, Keybind integrado e controle principal, com altura responsiva.\n- Remoção/recriação de ajuda e fixação não acumula deslocamentos; callbacks, captura de teclas, preferências e IDs preservados.\n- Regressões de geometria/interação e compatibilidade com o Hub anexado. Sem redesign, mudança de API ou modificação dos consumidores.","en-US":"- Launcher sorting uses the existing context-menu overlay without clipping.\n- Action widths use actual text, font, scale and icons; rows wrap when needed.\n- Control headers reserve responsive room for help, pinning and keybinds.\n- Existing callbacks, IDs and saved preferences are preserved."}},{"Id":"retrobox-2.5.1","Version":"2.5.1","Date":"2026-10-20","Title":{"pt-BR":"Desempenho dos grafos","en-US":"Flow graph performance"},"Description":{"pt-BR":"- Avaliação memoizada por expressão nos grafos nativos e na prévia, evitando recálculo exponencial de subexpressões compartilhadas.\n- Cada leitura de entrada usa um cache novo, preservando mudanças de valores entre bindings e ações.\n- Comparação de registros na prévia independe da ordem das chaves, como no runtime.\n- Regressões com 28 operações compartilhadas e refresh; release 2.5.0 preservada por bytes.","en-US":"- Memoized flow expressions prevent exponential recalculation of shared inputs.\n- Every new evaluation gets a fresh cache so state changes remain visible.\n- Preview record comparisons ignore map-key order, matching the native runtime."}},{"Id":"retrobox-2.5.0","Version":"2.5.0","Date":"2026-10-20","Title":{"pt-BR":"Designer e ferramentas de desenvolvimento","en-US":"Designer and developer tools"},"Description":{"pt-BR":"- Designer HTML offline com 21 componentes, Row, 22 blocos tipados, prévia, PT/EN, JSON e compilador Luau real.\n- Localização automática por janela, dicionários, parâmetros, provider explícito e preferência em perfis.\n- Formulários transacionais, componentes reutilizáveis, CardGrid com pool limitado e grafos sem ciclos.\n- Diagnóstico de catálogo por download/compilação explícitos, sem executar o conteúdo.\n- Fontes do editor, catálogo compartilhado, exemplos, testes Chromium e integração contínua.\n- API 2, bootstrap, estrutura histórica, jogos/IDs dos consumidores e pins publicados preservados.","en-US":"- Offline HTML Designer with 21 components, rows, 22 typed blocks, preview and a real Luau compiler.\n- Automatic window localization, dictionaries, parameters and explicit translation provider.\n- Transactional forms, reusable components, bounded CardGrid and acyclic flows.\n- Explicit catalog diagnostics and Chromium tests; existing API 2 consumers preserved."}},{"Id":"retrobox-2.4.0","Version":"2.4.0","Date":"2026-10-20","Title":{"pt-BR":"Scripts universais","en-US":"Universal scripts"},"Description":{"pt-BR":"- UniversalScripts nativo e separado de Games, com categoria, tag UNIVERSAL e nome/descrição/URL ou Callback.\n- Id opcional, APIs de cadastro/edição/execução, perfis e ações independentes por categoria.\n- Raw do Pastefy aceito por URL HTTPS; download apenas na execução, com progresso, erros e cancelamento cooperativo.\n- Catálogos JSON continuam sem URL/código e atualizam universais de forma atômica por metadados/Actions locais.\n- Preserva API 2, estrutura histórica, tema/PixelIcons, jogos e artefatos até 2.3.1.","en-US":"- UniversalScripts live separately from game entries, with a UNIVERSAL tag and their own metadata.\n- Optional IDs, registration/editing APIs, profiles and independent actions.\n- HTTPS Pastefy raw URLs load only on explicit execution, with progress and cancellation.\n- Remote JSON catalogs remain metadata-only."}},{"Id":"retrobox-2.3.1","Version":"2.3.1","Date":"2026-10-20","Title":{"pt-BR":"Nova origem de distribuição","en-US":"New distribution origin"},"Description":{"pt-BR":"- Origem padrão do updater e bootstrap passam a ManoGustavo02/RetroBox.\n- Guias e exemplos ativos apontam para a conta nova; estrutura histórica, API 2 e temas preservados.\n- Nova release, sem reescrever os pins 2.0.0, 2.1.0, 2.2.0 e 2.3.0.\n- README bilíngue, banner e badges locais, guias de contribuição/segurança, formulários e CI de validação.\n- Canais Stable/Preview apontam para 2.3.1; resultados de publicação e acesso remoto ficam no relatório da release.","en-US":"- Default updater and bootstrap origin migrated to ManoGustavo02/RetroBox.\n- Active guides and examples point to the new account; historical releases are preserved.\n- Bilingual README, local artwork, contribution/security guides, issue forms and CI."}},{"Id":"retrobox-2.3.0","Version":"2.3.0","Date":"2026-10-19","Title":{"pt-BR":"Launcher padrão do Script Hub","en-US":"Standard Script Hub launcher"},"Description":{"pt-BR":"- Launcher padrão em CreateScriptHub, com catálogo, filtros, destaque, cards e barra fixa, compartilhado por todos os consumidores.\n- FallbackName/Notes nativos, SetCatalogFilter/GetCatalogFilter e compatibilidade dos IDs/perfis/API 2.\n- Temas, idioma, contraste dos cards, buscas/foco, detalhes completos e status de teleporte integrados.\n- Limpeza de Hold evita render em toggle/PixelIcon já destruído durante sinais diferidos.\n- Novo exemplo e regressões específicas de hubs genéricos e integração do consumidor.\n- GitHub retornou 403 de conta suspensa; este pacote não foi publicado.","en-US":"- Shared launcher layout for CreateScriptHub: filters, featured game, cards and fixed actions.\n- FallbackName, Notes and catalog filter APIs preserve existing IDs and API 2.\n- Improved themes, language, contrast, search, complete details and teleport status.\n- Historical note: publication from the old account was blocked; distribution later migrated in 2.3.1."}},{"Id":"retrobox-2.2.0","Version":"2.2.0","Date":"2026-10-19","Title":{"pt-BR":"Mini HUD, previews e etapas","en-US":"Mini HUD, previews and steppers"},"Description":{"pt-BR":"- Mini HUD com States compartilhados, valores/progresso/timers/status, arraste/trava, escala/opacidade, recolhimento e layout em perfis.\n- Fixar/Soltar de StatCard, Progress, ProgressChart, Label e Stepper; valores silenciosos e cleanup do controle preservados.\n- Barra compacta reutiliza FloatingButton e Press/Toggle/Hold, disabled/busy e liberação ao perder foco.\n- AddPreview com imagem/modelo clonado/WorldModel, câmera própria, zoom/rotação, Apply/Cancel, animações opcionais e renderer com scope.\n- AddStepper acompanha progressos/resultados de RunAction, com transições manuais e resumo fixável.\n- 32 regressões específicas e quatro exemplos novos; distribuição e bootstrap API 2 preservados.","en-US":"- Mini HUD with shared states, values, progress, timers, dragging, locking and profile layouts.\n- Pin/unpin existing components, compact action bar, image/model previews and operation stepper.\n- Scoped resources, explicit callbacks and additional regression examples."}},{"Id":"retrobox-2.1.0","Version":"2.1.0","Title":{"pt-BR":"Ícones, metadados e profiler","en-US":"Icons, metadata and profiler"},"Description":{"pt-BR":"- PixelIcon separa observação de Destroying da destruição explícita, com limpeza idempotente e soltura de referências, sem pcall de supressão.\n- Smart Game Metadata no Hub atual: campos manuais preservados, consulta assíncrona, provider opcional, cache/limite/deduplicação e integração com catálogos.\n- Profiler por tarefa/ação no Runtime Inspector existente, com tempos, contadores, espera instrumentada, histórico limitado e aviso de intervalo excedido.\n- Session Snapshots opcionais de States registrados, validados e independentes dos perfis.\n- CreateIntegration e cinco exemplos novos, incluindo operação cancelável de seis etapas.\n- API 2 e bootstrap permanente preservados; releases anteriores continuam imutáveis.","en-US":"- Idempotent PixelIcon lifecycle fixes and cleanup without suppressing destroyed-parent errors.\n- Smart game metadata with async providers, cache and field-level overrides.\n- Task/action profiler, optional registered session snapshots and integration helpers."}},{"Id":"retrobox-2.0.0","Version":"2.0.0","Title":{"pt-BR":"Bootstrap permanente e API 2","en-US":"Permanent bootstrap and API 2"},"Description":{"pt-BR":"- Bootstrap permanente de API 2; Stable/Preview/Pinned, SemVer, compatibilidade, SHA-256, cache opcional e rollback com histórico imutável.\n- Código do Hub por módulos Version/Start/LoadHub e catálogo JSON por CatalogUpdate/Actions, com origens explícitas e atualizações independentes.\n- Script Hub nativo com imagem ampla, sem rótulo Miniatura, listas adaptativas, seleção por jogo, um Executar script, cancelamento/feedback e panes responsivos.\n- Busca global passa a navegar ao pane correto; APIs, IDs/perfis, temas, ícones e componentes anteriores preservados.\n- Guias, migração, prompt completo, 24 exemplos, builders e verificação de distribuição. 256 testes de lógica e 2 de pipeline aprovados.","en-US":"- Permanent API 2 bootstrap with stable/preview/pinned channels, integrity checks and immutable releases.\n- Independent script hub modules and metadata catalogs.\n- Native Script Hub launcher with responsive lists, search, game selection and execution feedback.\n- Existing IDs, themes, profiles and controls retained."}}]]==])
+    local official=HttpService:JSONDecode([==[[{"Id":"retrobox-2.14.0","Version":"2.14.0","Date":"2026-12-13","Title":{"pt-BR":"Carregar ao abrir e visual retrô moderno","en-US":"Load on open and modern retro finish"},"Description":{"pt-BR":"- Configurações ganha Carregar ao abrir: escolha um save e ele é aplicado sempre que o script abrir, ativando as funções salvas.\n- A escolha fica gravada junto dos saves e é limpa se o save for excluído; window:SetAutoLoadConfig, GetAutoLoadConfig e ApplyAutoLoad para scripts.\n- Botões com pressão estilo Win98 (relevo invertido), realce suave ao passar o mouse nos controles e cabeçalhos de seção com marcador animado.\n- Abas com indicador lateral elástico, transição de página mais fluida e brilho em pixel na barra de título ao abrir.\n- Correção: no Dropdown, as últimas opções da lista voltam a ser selecionáveis sem precisar rolar; a lista não fecha mais por engano.\n- Tudo segue o tema e as preferências de movimento; Modern=false mantém o visual clássico.","en-US":"- Settings gains Load on open: pick a save and it is applied every time the script opens, turning the saved features on.\n- The choice is stored next to the saves and cleared if that save is deleted; window:SetAutoLoadConfig, GetAutoLoadConfig and ApplyAutoLoad for scripts.\n- Win98-style button press (inverted bevel), soft hover wash behind controls and section headers with an animated tick.\n- Tabs with an elastic side pip, smoother page entry and a pixel glint across the title bar on open.\n- Fix: the last Dropdown options are selectable again without scrolling; the list no longer closes by mistake.\n- Everything follows the theme and motion preferences; Modern=false keeps the classic look."}},{"Id":"retrobox-2.13.0","Version":"2.13.0","Date":"2026-11-01","Title":{"pt-BR":"Central de Ideias e Script Hub refinados","en-US":"Refined Ideas Center and Script Hub"},"Description":{"pt-BR":"- Central de Ideias com cabeçalho próprio, cartões de categoria com ícone em bloco, borda de destaque e ✓ no selecionado.\n- Navegação em etapas numeradas (Mensagem, Diagnóstico, Revisar) com ✓ nas concluídas, trilho de progresso e botão Revisar primário.\n- Barra de caracteres sob a mensagem (abaixo do mínimo, dentro do limite, acima do limite) e transição suave entre etapas.\n- Painel de confirmação após o Discord aceitar o envio, com Escrever outra.\n- Script Hub: status dos scripts em pílulas coloridas, selo AQUI no jogo da sessão e luz de status no painel de execução.","en-US":"- Ideas Center gets its own header, category cards with icon tiles, accent outline and a check on the selected one.\n- Numbered step navigation (Message, Diagnostics, Review) with checks on finished steps, a progress rail and a primary Review button.\n- Length bar under the message (below minimum, within limit, over limit) and smooth page transitions.\n- Confirmation panel once Discord accepts the submission, with Write another.\n- Script Hub: colored status pills, a HERE tag on the session's game and a status light in the execution dock."}},{"Id":"retrobox-2.12.0","Version":"2.12.0","Date":"2026-11-01","Title":{"pt-BR":"Nova tela de inicialização","en-US":"New boot screen"},"Description":{"pt-BR":"- Tela de boot estilo terminal retrô ao abrir: emblema pixel que se materializa, título digitado, log com [ OK ], barra em blocos, varredura CRT e cursor piscando.\n- Duração padrão de 2 s (LoadingScreen={Duration=.6–8}); clique, Enter, Espaço ou Esc pulam; a saída fecha a tela como um monitor CRT e revela a janela.\n- Personalize Title, Subtitle, Message e até 8 Steps; OnComplete(skipped) avisa o fim; window:ShowBootScreen reproduz a sequência.\n- Style='Card' mantém o carregamento anterior; Reduced Motion mostra uma versão estática curta. O script nunca espera pela animação.\n- Imagens da documentação atualizadas para a versão atual, com novas ilustrações do boot e dos componentes 2.11.","en-US":"- Retro terminal boot screen on open: materializing pixel emblem, typed title, [ OK ] log, block progress bar, CRT sweep and blinking cursor.\n- 2 s default (LoadingScreen={Duration=.6–8}); click, Enter, Space or Esc skip it; the exit folds like a CRT monitor and reveals the window.\n- Customize Title, Subtitle, Message and up to 8 Steps; OnComplete(skipped) reports the end; window:ShowBootScreen replays it.\n- Style='Card' keeps the previous loader; Reduced Motion shows a short static version. Scripts never wait for the animation.\n- Documentation images refreshed for the current version, with new boot and 2.11 component illustrations."}},{"Id":"retrobox-2.11.0","Version":"2.11.0","Date":"2026-11-01","Title":{"pt-BR":"Movimento refinado e novos componentes","en-US":"Refined motion and new components"},"Description":{"pt-BR":"- Novos componentes: Segmented com indicador deslizante, RangeSlider de dois polos, Number com -/+ e repetição ao segurar, Callout informativo e CodeBlock com números de linha e Copiar.\n- Animador central com curvas Back/Quint: abertura com linha CRT, pulso de clique nos botões, check com salto e seleção com elasticidade.\n- Notificações ganham barra de tempo restante, independente da velocidade das animações; Timer=false a oculta.\n- Movimento respeita Reduced Motion, intensidade Discreta/Desativada e Animated=false; hit boxes não mudam.\n- Novos tipos funcionam em perfis, busca, temas, formulários e componentes reutilizáveis. API 2 preservada.","en-US":"- New components: Segmented with sliding indicator, two-thumb RangeSlider, Number with -/+ and hold-to-repeat, informative Callout and CodeBlock with line numbers and Copy.\n- Central animator gains Back/Quint curves: CRT power-on line, button press pulse, bouncing check and elastic selection.\n- Notifications show a remaining-time bar that ignores animation speed; Timer=false hides it.\n- Motion honours Reduced Motion, Subtle/Off intensity and Animated=false without moving hit boxes.\n- New types support profiles, search, themes, forms and reusable components. API 2 preserved."}},{"Id":"retrobox-2.10.0","Version":"2.10.0","Date":"2026-10-28","Title":{"pt-BR":"Central de Ideias própria e Novidades sem avisos","en-US":"Dedicated Ideas Center and passive update history"},"Description":{"pt-BR":"- Central de Ideias com launcher próprio: cartões de categoria, mensagem, diagnóstico opcional e revisão do envio.\n- Painel de jogo, jogador e status; layout adaptável e nomes alinhados, preservando API, temas e traduções.\n- Novidades fica somente como histórico: sem contadores, etiquetas de não lida, botão de leitura ou avisos.\n- Perfis antigos não reativam indicadores; credenciais e rascunhos continuam fora dos perfis.\n- Prévia de diagnóstico permanece somente para leitura após atualizações da tela.","en-US":"- Dedicated Ideas Center launcher with category cards, message composer, optional diagnostics and submission review.\n- Game/player context and delivery status, adaptive layout and aligned labels; existing API, themes and localization retained.\n- Updates is a passive history: no unread counts, tags, mark-as-read buttons or alerts.\n- Legacy profiles cannot restore update badges; credentials and drafts remain outside profiles.\n- Diagnostic preview stays read-only after refresh."}},{"Id":"retrobox-2.9.0","Version":"2.9.0","Date":"2026-10-27","Title":{"pt-BR":"Novidades e relatos com diagnóstico","en-US":"Updates and diagnostic bug reports"},"Description":{"pt-BR":"- Área Novidades em todas as janelas, com histórico oficial da RetroBox e updates opcionais do script em fontes separadas.\n- Marcação de leitura por conteúdo, idioma PT/EN e persistência no perfil; conteúdo oficial não aceita substituição pela API pública.\n- Diagnóstico opcional na Central de Ideias: erro colado, código/tag, reprodução e seleção de registros disponíveis.\n- Captura de console explícita e limitada, prévia, cópia e remoção de padrões reconhecidos de segredo; anexos não entram nos perfis.\n- Limites do embed conferidos antes do envio, preservação de rascunho e encerramento seguro de captura e respostas tardias.","en-US":"- Updates in every window, with official RetroBox history and optional script updates in separate sources.\n- Content-based read markers, PT/EN and saved read state; public consumer APIs cannot replace official notes.\n- Optional Ideas Center diagnostics: pasted error, error tag, reproduction steps and selected available records.\n- Explicit bounded console capture, preview, copy and recognized-secret redaction; attachments stay out of profiles.\n- Embed limits checked before sending, draft preservation and managed capture/request cleanup."}},{"Id":"retrobox-2.8.0","Version":"2.8.0","Date":"2026-10-27","Title":{"pt-BR":"Central de Ideias","en-US":"Ideas Center"},"Description":{"pt-BR":"- Central de Ideias opt-in e independente do Script Hub, com categorias, formulário, prévia e PT/EN.\n- Jogo atual ou outro por ID/link; nome automático, identidade real e avatar HTTPS opcional.\n- Webhook Discord ou transporte customizado, confirmação, limites e duplicatas; nenhum envio na abertura.\n- Falhas e timeout mantêm o texto; respostas tardias não alteram GUI nova. Rascunho/credencial fora dos perfis.\n- Regressões de comunicação, idioma, ciclo de vida e layouts. API 2, bootstrap, Designer e releases anteriores preservados.","en-US":"- Standalone or attached Ideas Center with requests, suggestions, feedback and bug reports.\n- Current or selected game, real player identity, optional avatar and PT/EN preview.\n- Explicit Discord webhook or custom transport, confirmed delivery, cooldown and duplicate handling.\n- Draft preservation, timeout handling and safe cleanup; no send when opening."}},{"Id":"retrobox-2.7.0","Version":"2.7.0","Date":"2026-10-26","Title":{"pt-BR":"Acabamento visual, RGB e tema do Hub","en-US":"Visual polish, RGB and Hub theme"},"Description":{"pt-BR":"- Acabamento compartilhado: entrada coordenada de textos nas páginas, tela de preparação opcional, skeletons nativos e SetLoading para controles comuns.\n- RGB opt-in para títulos, descrições, valores e botões; contraste contextual, preferências de movimento e agendador compartilhado com ColorPickers.\n- Perfil independente de aparência por Hub, preset Launcher, botão Tema e editor de cores; snapshots persistentes e importação atômica.\n- Capas e metadados com placeholders, falha observável e fade de imagem; menus, tooltips e ícones acompanham a paleta local.\n- Orçamentos de efeitos, encerramento seguro ao ocultar/destruir/reexecutar e regressões adicionais. API 2, consumidores, bootstrap, Designer e releases anteriores preservados.","en-US":"- Shared visual polish, coordinated entrances, optional loading screens and native skeletons.\n- Optional RGB for titles, descriptions, values and buttons, respecting contrast and motion preferences.\n- Independent Hub appearance profiles, Launcher preset and palette editor.\n- Image placeholders and status, local theme integration and bounded managed effects."}},{"Id":"retrobox-2.6.0","Version":"2.6.0","Date":"2026-10-26","Title":{"pt-BR":"Identidade e animações","en-US":"Identity and animations"},"Description":{"pt-BR":"- Perfil observa LocalPlayer e Name/DisplayName/UserId, recupera inicialização tardia e confere identidade ao reabrir; avatar e tradução não bloqueiam nomes.\n- Respostas de avatar antigas são invalidadas; observers e referências da interface são liberados na destruição.\n- Feedback de botões, foco, seleção, abas, listas/cards, menus, tooltips, estatísticas, gráficos, Hub/HUD e etapas usam o animador central.\n- Gráficos/StatCards animam por padrão; Animated=false desliga movimento por controle. Arraste suavizado passa a ser padrão, respeitando saves e acessibilidade.\n- Geometria dos gráficos usa unidades lógicas, máscaras de progresso acompanham a transição e há orçamento de 96 segmentos animados por gráfico.\n- Novas regressões de identidade/movimento e demonstração nativa com dados fictícios. API 2, bootstrap, Designer e releases anteriores preservados.","en-US":"- Player profile follows real LocalPlayer identity, including delayed initialization and changes.\n- Stale avatar responses are discarded and observers are cleaned up.\n- Central animation system covers interactions, charts, statistics, Hubs and compact views.\n- Smooth dragging and animated charts by default, with accessibility and explicit opt-outs."}},{"Id":"retrobox-2.5.2","Version":"2.5.2","Date":"2026-10-21","Title":{"pt-BR":"Layout e interação do launcher","en-US":"Launcher layout and interaction"},"Description":{"pt-BR":"- Ordenação do Hub usa a camada de ContextMenu já existente, fora de ancestrais com recorte; respeita a janela e abre para cima quando necessário.\n- Botões do launcher reservam espaço pelo texto, fonte, escala e ícone reais; ações e filtros quebram em linhas quando necessário.\n- Cabeçalhos tradicionais compartilham o cálculo de informação, fixação, Keybind integrado e controle principal, com altura responsiva.\n- Remoção/recriação de ajuda e fixação não acumula deslocamentos; callbacks, captura de teclas, preferências e IDs preservados.\n- Regressões de geometria/interação e compatibilidade com o Hub anexado. Sem redesign, mudança de API ou modificação dos consumidores.","en-US":"- Launcher sorting uses the existing context-menu overlay without clipping.\n- Action widths use actual text, font, scale and icons; rows wrap when needed.\n- Control headers reserve responsive room for help, pinning and keybinds.\n- Existing callbacks, IDs and saved preferences are preserved."}},{"Id":"retrobox-2.5.1","Version":"2.5.1","Date":"2026-10-20","Title":{"pt-BR":"Desempenho dos grafos","en-US":"Flow graph performance"},"Description":{"pt-BR":"- Avaliação memoizada por expressão nos grafos nativos e na prévia, evitando recálculo exponencial de subexpressões compartilhadas.\n- Cada leitura de entrada usa um cache novo, preservando mudanças de valores entre bindings e ações.\n- Comparação de registros na prévia independe da ordem das chaves, como no runtime.\n- Regressões com 28 operações compartilhadas e refresh; release 2.5.0 preservada por bytes.","en-US":"- Memoized flow expressions prevent exponential recalculation of shared inputs.\n- Every new evaluation gets a fresh cache so state changes remain visible.\n- Preview record comparisons ignore map-key order, matching the native runtime."}},{"Id":"retrobox-2.5.0","Version":"2.5.0","Date":"2026-10-20","Title":{"pt-BR":"Designer e ferramentas de desenvolvimento","en-US":"Designer and developer tools"},"Description":{"pt-BR":"- Designer HTML offline com 21 componentes, Row, 22 blocos tipados, prévia, PT/EN, JSON e compilador Luau real.\n- Localização automática por janela, dicionários, parâmetros, provider explícito e preferência em perfis.\n- Formulários transacionais, componentes reutilizáveis, CardGrid com pool limitado e grafos sem ciclos.\n- Diagnóstico de catálogo por download/compilação explícitos, sem executar o conteúdo.\n- Fontes do editor, catálogo compartilhado, exemplos, testes Chromium e integração contínua.\n- API 2, bootstrap, estrutura histórica, jogos/IDs dos consumidores e pins publicados preservados.","en-US":"- Offline HTML Designer with 21 components, rows, 22 typed blocks, preview and a real Luau compiler.\n- Automatic window localization, dictionaries, parameters and explicit translation provider.\n- Transactional forms, reusable components, bounded CardGrid and acyclic flows.\n- Explicit catalog diagnostics and Chromium tests; existing API 2 consumers preserved."}},{"Id":"retrobox-2.4.0","Version":"2.4.0","Date":"2026-10-20","Title":{"pt-BR":"Scripts universais","en-US":"Universal scripts"},"Description":{"pt-BR":"- UniversalScripts nativo e separado de Games, com categoria, tag UNIVERSAL e nome/descrição/URL ou Callback.\n- Id opcional, APIs de cadastro/edição/execução, perfis e ações independentes por categoria.\n- Raw do Pastefy aceito por URL HTTPS; download apenas na execução, com progresso, erros e cancelamento cooperativo.\n- Catálogos JSON continuam sem URL/código e atualizam universais de forma atômica por metadados/Actions locais.\n- Preserva API 2, estrutura histórica, tema/PixelIcons, jogos e artefatos até 2.3.1.","en-US":"- UniversalScripts live separately from game entries, with a UNIVERSAL tag and their own metadata.\n- Optional IDs, registration/editing APIs, profiles and independent actions.\n- HTTPS Pastefy raw URLs load only on explicit execution, with progress and cancellation.\n- Remote JSON catalogs remain metadata-only."}},{"Id":"retrobox-2.3.1","Version":"2.3.1","Date":"2026-10-20","Title":{"pt-BR":"Nova origem de distribuição","en-US":"New distribution origin"},"Description":{"pt-BR":"- Origem padrão do updater e bootstrap passam a ManoGustavo02/RetroBox.\n- Guias e exemplos ativos apontam para a conta nova; estrutura histórica, API 2 e temas preservados.\n- Nova release, sem reescrever os pins 2.0.0, 2.1.0, 2.2.0 e 2.3.0.\n- README bilíngue, banner e badges locais, guias de contribuição/segurança, formulários e CI de validação.\n- Canais Stable/Preview apontam para 2.3.1; resultados de publicação e acesso remoto ficam no relatório da release.","en-US":"- Default updater and bootstrap origin migrated to ManoGustavo02/RetroBox.\n- Active guides and examples point to the new account; historical releases are preserved.\n- Bilingual README, local artwork, contribution/security guides, issue forms and CI."}},{"Id":"retrobox-2.3.0","Version":"2.3.0","Date":"2026-10-19","Title":{"pt-BR":"Launcher padrão do Script Hub","en-US":"Standard Script Hub launcher"},"Description":{"pt-BR":"- Launcher padrão em CreateScriptHub, com catálogo, filtros, destaque, cards e barra fixa, compartilhado por todos os consumidores.\n- FallbackName/Notes nativos, SetCatalogFilter/GetCatalogFilter e compatibilidade dos IDs/perfis/API 2.\n- Temas, idioma, contraste dos cards, buscas/foco, detalhes completos e status de teleporte integrados.\n- Limpeza de Hold evita render em toggle/PixelIcon já destruído durante sinais diferidos.\n- Novo exemplo e regressões específicas de hubs genéricos e integração do consumidor.\n- GitHub retornou 403 de conta suspensa; este pacote não foi publicado.","en-US":"- Shared launcher layout for CreateScriptHub: filters, featured game, cards and fixed actions.\n- FallbackName, Notes and catalog filter APIs preserve existing IDs and API 2.\n- Improved themes, language, contrast, search, complete details and teleport status.\n- Historical note: publication from the old account was blocked; distribution later migrated in 2.3.1."}},{"Id":"retrobox-2.2.0","Version":"2.2.0","Date":"2026-10-19","Title":{"pt-BR":"Mini HUD, previews e etapas","en-US":"Mini HUD, previews and steppers"},"Description":{"pt-BR":"- Mini HUD com States compartilhados, valores/progresso/timers/status, arraste/trava, escala/opacidade, recolhimento e layout em perfis.\n- Fixar/Soltar de StatCard, Progress, ProgressChart, Label e Stepper; valores silenciosos e cleanup do controle preservados.\n- Barra compacta reutiliza FloatingButton e Press/Toggle/Hold, disabled/busy e liberação ao perder foco.\n- AddPreview com imagem/modelo clonado/WorldModel, câmera própria, zoom/rotação, Apply/Cancel, animações opcionais e renderer com scope.\n- AddStepper acompanha progressos/resultados de RunAction, com transições manuais e resumo fixável.\n- 32 regressões específicas e quatro exemplos novos; distribuição e bootstrap API 2 preservados.","en-US":"- Mini HUD with shared states, values, progress, timers, dragging, locking and profile layouts.\n- Pin/unpin existing components, compact action bar, image/model previews and operation stepper.\n- Scoped resources, explicit callbacks and additional regression examples."}},{"Id":"retrobox-2.1.0","Version":"2.1.0","Title":{"pt-BR":"Ícones, metadados e profiler","en-US":"Icons, metadata and profiler"},"Description":{"pt-BR":"- PixelIcon separa observação de Destroying da destruição explícita, com limpeza idempotente e soltura de referências, sem pcall de supressão.\n- Smart Game Metadata no Hub atual: campos manuais preservados, consulta assíncrona, provider opcional, cache/limite/deduplicação e integração com catálogos.\n- Profiler por tarefa/ação no Runtime Inspector existente, com tempos, contadores, espera instrumentada, histórico limitado e aviso de intervalo excedido.\n- Session Snapshots opcionais de States registrados, validados e independentes dos perfis.\n- CreateIntegration e cinco exemplos novos, incluindo operação cancelável de seis etapas.\n- API 2 e bootstrap permanente preservados; releases anteriores continuam imutáveis.","en-US":"- Idempotent PixelIcon lifecycle fixes and cleanup without suppressing destroyed-parent errors.\n- Smart game metadata with async providers, cache and field-level overrides.\n- Task/action profiler, optional registered session snapshots and integration helpers."}},{"Id":"retrobox-2.0.0","Version":"2.0.0","Title":{"pt-BR":"Bootstrap permanente e API 2","en-US":"Permanent bootstrap and API 2"},"Description":{"pt-BR":"- Bootstrap permanente de API 2; Stable/Preview/Pinned, SemVer, compatibilidade, SHA-256, cache opcional e rollback com histórico imutável.\n- Código do Hub por módulos Version/Start/LoadHub e catálogo JSON por CatalogUpdate/Actions, com origens explícitas e atualizações independentes.\n- Script Hub nativo com imagem ampla, sem rótulo Miniatura, listas adaptativas, seleção por jogo, um Executar script, cancelamento/feedback e panes responsivos.\n- Busca global passa a navegar ao pane correto; APIs, IDs/perfis, temas, ícones e componentes anteriores preservados.\n- Guias, migração, prompt completo, 24 exemplos, builders e verificação de distribuição. 256 testes de lógica e 2 de pipeline aprovados.","en-US":"- Permanent API 2 bootstrap with stable/preview/pinned channels, integrity checks and immutable releases.\n- Independent script hub modules and metadata catalogs.\n- Native Script Hub launcher with responsive lists, search, game selection and execution feedback.\n- Existing IDs, themes, profiles and controls retained."}}]]==])
     local function text(value,limit)
         local function part(s) assert(type(s)=='string' and utf8.len(s) and #s<=limit*4 and utf8.len(s)<=limit and not s:find('[%z\1-\8\11\12\14-\31]'),'Invalid update text');return s end
         if type(value)=='string' then return part(value) end
@@ -13155,5 +13170,317 @@ do
 end
 
 -- END RETRO212 BOOT SCREEN
+
+-- BEGIN RETRO214 AUTOLOAD AND MODERN RETRO
+-- RetroBox 2.14 automatic profile loading. The chosen profile name is kept
+-- next to the saved profiles, so it survives new executions. Loading runs
+-- after the script has built its controls and fires their callbacks.
+do
+    -- File storage gains an optional marker; custom adapters may provide the
+    -- same pair (GetAutoLoad/SetAutoLoad) to support the feature.
+    local createFileStorage=Library.CreateFileStorage
+    function Library:CreateFileStorage(folder)
+        local adapter,reason=createFileStorage(self,folder)
+        if not adapter then return adapter,reason end
+        local read,write,mkdir=readfile,writefile,makefolder
+        local hasFile=type(isfile)=="function" and isfile or nil
+        local hasFolder=type(isfolder)=="function" and isfolder or nil
+        local marker=adapter.Folder.."/autoload.json"
+        local function ensureFolders()
+            local path=""
+            for segment in adapter.Folder:gmatch("[^/]+") do
+                path=path=="" and segment or path.."/"..segment
+                if not hasFolder or not hasFolder(path) then mkdir(path) end
+            end
+        end
+        adapter.GetAutoLoad=function()
+            if hasFile and not hasFile(marker) then return nil end
+            local ok,text=pcall(read,marker)
+            if not ok or type(text)~="string" or #text>4096 then return nil end
+            local decoded,data=pcall(HttpService.JSONDecode,HttpService,text)
+            if decoded and type(data)=="table" and data.Schema==1 and type(data.Name)=="string" and pcall(profileName,data.Name) then return data.Name end
+            return nil
+        end
+        adapter.SetAutoLoad=function(name)
+            if name~=nil then profileName(name) end
+            ensureFolders()
+            local result=write(marker,HttpService:JSONEncode(name and {Schema=1,Name=name} or {Schema=1}))
+            assert(result~=false,"Executor refused to write the automatic loading marker")
+            return true
+        end
+        return adapter
+    end
+    function Window:_autoLoadStore()
+        local storage=self.Storage
+        if storage and type(storage.GetAutoLoad)=="function" and type(storage.SetAutoLoad)=="function" then return storage end
+    end
+    function Window:GetAutoLoadConfig()
+        local storage=self:_autoLoadStore()
+        if not storage then return nil,"unsupported" end
+        local ok,name=pcall(storage.GetAutoLoad)
+        if ok and type(name)=="string" and pcall(profileName,name) then return name end
+        return nil
+    end
+    function Window:SetAutoLoadConfig(name)
+        if self.Destroyed then return false,"Window has been destroyed" end
+        local storage=self:_autoLoadStore()
+        if not storage then return false,"Storage does not support automatic loading" end
+        if name==false then name=nil end
+        local ok,err=pcall(function()
+            if name~=nil then
+                profileName(name)
+                local known,reason=self:GetConfigNames(); assert(not reason,reason)
+                assert(table.find(known,name),"Profile was not found")
+            end
+            local saved,reason=storage.SetAutoLoad(name)
+            assert(saved~=false,reason or "Storage refused the automatic loading marker")
+        end)
+        if ok and self._refreshProfiles then self:_refreshProfiles() end
+        return ok,not ok and tostring(err) or nil
+    end
+    function Window:ApplyAutoLoad(options)
+        if self.Destroyed then return false,"Window has been destroyed" end
+        local name=self:GetAutoLoadConfig()
+        if not name then return false,"none" end
+        local ok,err=self:LoadConfig(name,options)
+        if ok then
+            self.AutoLoadedConfig=name
+            self:Notify({Title=self:_t17("Configuração aplicada","Configuration applied"),Content=name,Kind="success",Icon="load",Duration=3})
+        else
+            self:Notify({Title=self:_t17("Não foi possível carregar ao abrir","Could not load on open"),Content=name..": "..tostring(err),Kind="error"})
+        end
+        if self._refreshProfiles then self:_refreshProfiles() end
+        return ok,ok and name or tostring(err)
+    end
+    local deleteConfig=Window.DeleteConfig
+    function Window:DeleteConfig(name)
+        local wasAutoLoad=self:GetAutoLoadConfig()==name
+        local ok,result=deleteConfig(self,name)
+        if ok and wasAutoLoad then self:SetAutoLoadConfig(nil) end
+        return ok,result
+    end
+    function Window:_syncAutoLoadToggle()
+        local controls=self._settingsControls
+        local toggle=controls and controls.AutoLoad
+        if not toggle or toggle.Destroyed then return end
+        local supported=self:_autoLoadStore()~=nil
+        local current=supported and self:GetAutoLoadConfig() or nil
+        local selected=controls.Profiles:GetValue()
+        self._syncingAutoLoad=true
+        toggle:SetValue(current~=nil and current==selected,true)
+        self._syncingAutoLoad=false
+        toggle:SetDisabled(not supported or not selected)
+        toggle:SetDescription(not supported and self:_t17("Disponível quando o executor permite salvar arquivos.","Available when the executor can save files.")
+            or current and self:_t17("Ao abrir o script, aplicar: ","When the script opens, apply: ")..current
+            or self:_t17("Nenhum save é aplicado ao abrir. Selecione um save e ative.","No save is applied on open. Select a save and turn this on."))
+    end
+    local createSettings=Window._createSettings
+    function Window:_createSettings()
+        local existed=self._settingsTab~=nil
+        createSettings(self)
+        local controls=self._settingsControls
+        if existed or not controls or controls.AutoLoad then return end
+        local section=controls.ProfileStatus._section
+        controls.AutoLoad=section:AddToggle({Id="__retrobox/config-autoload",Internal=true,Persist=false,Icon="load",
+            Title=self:_t17("Carregar ao abrir","Load on open"),Description=" ",Default=false,Callback=function(value)
+                if self._syncingAutoLoad or self.Destroyed then return end
+                local selected=controls.Profiles:GetValue()
+                local ok,err
+                if value then ok,err=self:SetAutoLoadConfig(selected) else ok,err=self:SetAutoLoadConfig(nil) end
+                if ok then
+                    self:Notify({Title=self:_t17(value and "Carregar ao abrir: ativado" or "Carregar ao abrir: desativado",value and "Load on open: on" or "Load on open: off"),
+                        Content=value and selected or self:_t17("Nenhum save será aplicado ao abrir.","No save will be applied on open."),Kind=value and "success" or "normal",Icon="load"})
+                else
+                    self:Notify({Title=self:_text("error"),Content=err,Kind="error"})
+                end
+                self:_syncAutoLoadToggle()
+            end})
+        controls.Profiles:OnChanged(function() if not self.Destroyed then self:_syncAutoLoadToggle() end end)
+        self:_syncAutoLoadToggle()
+    end
+    local refreshProfiles=Window._refreshProfiles
+    function Window:_refreshProfiles(...)
+        local known,err=refreshProfiles(self,...)
+        self:_syncAutoLoadToggle()
+        return known,err
+    end
+    local createWindow=Library.CreateWindow
+    function Library:CreateWindow(options)
+        options=options or {}
+        assert(options.AutoLoad==nil or type(options.AutoLoad)=="boolean","AutoLoad must be a boolean")
+        local window=createWindow(self,options)
+        if options.AutoLoad~=false and window:_autoLoadStore() then
+            -- Deferred: the script creates its tabs and controls right after
+            -- CreateWindow returns, and LoadConfig needs those controls.
+            local pending=task.defer(function()
+                if window.Destroyed then return end
+                window._resources:Remove("autoload",true)
+                window:ApplyAutoLoad()
+            end)
+            window._resources:Add(pending,function(thread) if coroutine.status(thread)=="suspended" then task.cancel(thread) end end,"autoload")
+        end
+        return window
+    end
+end
+
+-- RetroBox 2.14 modern retro finish: the same bevels, pixels and palettes,
+-- with depth and motion. Every effect follows the theme registry and the
+-- motion preferences, and Modern=false restores the classic presentation.
+do
+    local hoverTypes={Toggle=true,Slider=true,Dropdown=true,Input=true,Keybind=true,ColorPicker=true,Segmented=true,RangeSlider=true,Number=true}
+    local function modern(window) return window.Modern~=false end
+
+    -- 1. Win98 press: the four bevel edges swap while a button is held.
+    local function setPressed(window,object,pressed)
+        if not object or not object.Parent or object:GetAttribute("RetroBoxPressed")==pressed then return end
+        local top,left,bottom,right=object:FindFirstChild("BevelTop"),object:FindFirstChild("BevelLeft"),object:FindFirstChild("BevelBottom"),object:FindFirstChild("BevelRight")
+        if not (top and left and bottom and right) then return end
+        object:SetAttribute("RetroBoxPressed",pressed)
+        local bright,dark=pressed and "Shadow" or "Highlight",pressed and "Highlight" or "Shadow"
+        window:_bind(top,{BackgroundColor3=bright});window:_bind(left,{BackgroundColor3=bright})
+        window:_bind(bottom,{BackgroundColor3=dark});window:_bind(right,{BackgroundColor3=dark})
+    end
+    local feedback=Window._buttonFeedback
+    function Window:_buttonFeedback(object,owner,phase)
+        feedback(self,object,owner,phase)
+        if self.Destroyed or not object or not object.Parent then return end
+        if phase=="down" then setPressed(self,object,modern(self) and not owner.Disabled)
+        elseif phase=="up" or phase=="leave" or phase=="reset" or phase=="activate" then setPressed(self,object,false) end
+    end
+
+    -- 2. Hover wash behind interactive controls (beneath their labels).
+    local function attachWash(control)
+        if not control or control.Destroyed or control._wash or not hoverTypes[control.Type] then return control end
+        local window=control._window
+        local wash=frame(window,control.Frame,{Name="HoverWash",Position=U2(-6,-4),Size=UDim2.new(1,12,1,8),BackgroundTransparency=1,Active=false,ZIndex=0},"Highlight")
+        control._wash=wash
+        local function eligible()
+            local parent=control.Frame.Parent
+            return modern(window) and not control.Disabled and parent and (parent==control._section.Content or control._section._isRow and parent==control._section.Frame)
+        end
+        connect(control,control.Frame.MouseEnter,function()
+            if eligible() then window:_motion(wash,{BackgroundTransparency=.55},.12,"hover-wash",control) end
+        end)
+        connect(control,control.Frame.MouseLeave,function() window:_motion(wash,{BackgroundTransparency=1},.16,"hover-wash",control) end)
+        return control
+    end
+    for kind in pairs(hoverTypes) do
+        local method="Add"..kind
+        local original=Section[method]
+        if type(original)=="function" then
+            Section[method]=function(self,...)
+                return attachWash(original(self,...))
+            end
+        end
+    end
+
+    -- 3. Section headers: accent tick under the title and an accent icon.
+    local createSection=Tab.CreateSection
+    function Tab:CreateSection(...)
+        local section=createSection(self,...)
+        local window=self._window
+        section.HeaderAccent=frame(window,section.HeaderRow,{Name="HeaderAccent",Position=UDim2.new(0,0,1,-1),Size=U2(18,2),Active=false,Visible=modern(window)},"Accent")
+        if modern(window) and section._titleIcon then section._titleIcon:SetRole("Accent") end
+        return section
+    end
+    local reveal=Window._revealPage
+    function Window:_revealPage(tab)
+        if reveal then reveal(self,tab) end
+        if not modern(self) or not self:_motionAllowed(tab.Container) then return end
+        for _,section in ipairs(tab.Sections) do
+            local tick=section.HeaderAccent
+            if tick and tick.Parent and section.Frame.Visible then
+                tick.Size=U2(0,2)
+                self:_motion(tick,{Size=U2(18,2)},.36,"section-tick",section,nil,{Easing="Quint"})
+            end
+        end
+    end
+
+    -- 4. Tabs: a side pip that grows on the active tab, smoother page entry.
+    local renderSelection=Tab._renderSelection
+    function Tab:_renderSelection()
+        renderSelection(self)
+        if not self.Button or self.Destroyed then return end
+        local window=self._window;local active=window.ActiveTab==self
+        local pip=self._modernPip
+        if not pip then
+            pip=frame(window,self.Button,{Name="TabPip",AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,0,.5,0),Size=U2(3,0),Active=false,ZIndex=self.Button.ZIndex+3},"AccentText")
+            self._modernPip=pip
+        end
+        pip.Visible=modern(window)
+        local goal=U2(3,active and 18 or 0)
+        if self._pipActive~=active then
+            self._pipActive=active
+            window:_motion(pip,{Size=goal},active and .3 or .14,"tab-pip",self,nil,active and {Easing="Back"} or nil)
+        end
+    end
+    local createTab=Window.CreateTab
+    function Window:CreateTab(...)
+        local tab=createTab(self,...)
+        if not tab.Destroyed then tab:_renderSelection() end
+        return tab
+    end
+    local select=Tab.Select
+    function Tab:Select(...)
+        local window=self._window
+        local entering=window.ActiveTab~=self or self.Frame.Visible==false
+        local result=select(self,...)
+        if entering and modern(window) and window:_motionAllowed(self.Container) then
+            self.Container.Position=U2(0,window.Animations.Intensity=="Subtle" and 3 or 10)
+            window:_motion(self.Container,{Position=U2(0,0)},.26,"tab",self,nil,{Easing="Quint"})
+        end
+        return result
+    end
+
+    -- 5. A dithered pixel glint crosses the title bar when the window opens.
+    function Window:_titleGlint()
+        if not modern(self) or self.Destroyed or not self.TitleLabel then return end
+        local header=self.TitleLabel.Parent
+        if not header or not header.Parent or not self:_motionAllowed(header) or self.Animations.Intensity~="Normal" then return end
+        local glint=header:FindFirstChild("TitleGlint")
+        if not glint then
+            glint=frame(self,header,{Name="TitleGlint",Size=UDim2.new(0,24,1,0),BackgroundTransparency=1,Active=false,ZIndex=header.ZIndex+1})
+            for index,transparency in ipairs({.86,.72,.86}) do
+                frame(self,glint,{Name="GlintBand",Position=U2((index-1)*8,0),Size=UDim2.new(0,index==2 and 8 or 6,1,0),BackgroundTransparency=transparency,Active=false,ZIndex=header.ZIndex+1},"Highlight")
+            end
+        end
+        self:_cancelAnimations(glint,false)
+        glint.Visible=true;glint.Position=UDim2.new(0,0,0,0)
+        self:_animate(glint,{Position=UDim2.new(1,-24,0,0)},.7,"title-glint",self,function()
+            if glint.Parent then glint.Visible=false end
+        end,{Easing="Quint",Direction="InOut"})
+    end
+    local powerOn=Window._powerOn
+    function Window:_powerOn(...)
+        powerOn(self,...)
+        self:_titleGlint()
+    end
+
+    -- Public switch. Modern=false keeps the classic RetroBox presentation.
+    function Window:SetModern(value)
+        assert(type(value)=="boolean","Modern must be a boolean")
+        self.Modern=value
+        for _,tab in ipairs(self.Tabs) do
+            if tab._modernPip then tab._modernPip.Visible=value end
+            for _,section in ipairs(tab.Sections) do
+                if section.HeaderAccent then section.HeaderAccent.Visible=value end
+                if section._titleIcon then section._titleIcon:SetRole(value and "Accent" or "Muted") end
+            end
+        end
+        for _,control in pairs(self.Controls) do if control._wash then self:_cancelAnimations(control._wash,false);control._wash.BackgroundTransparency=1 end end
+        return self
+    end
+    function Window:GetModern() return self.Modern~=false end
+    local createWindow=Library.CreateWindow
+    function Library:CreateWindow(options)
+        options=options or {}
+        assert(options.Modern==nil or type(options.Modern)=="boolean","Modern must be a boolean")
+        local window=createWindow(self,options)
+        if options.Modern==false then window:SetModern(false) else window.Modern=true end
+        return window
+    end
+end
+
+-- END RETRO214 AUTOLOAD AND MODERN RETRO
 
 return Library

@@ -505,3 +505,12 @@ Segmented, RangeSlider e Number persistem nos perfis e são campos de `CreateFor
 ## Central de Ideias e Script Hub · 2.13 / API 2
 
 Somente apresentação: a Central (`Layout='Launcher'`) ganhou cabeçalho, cartões com ✓, etapas numeradas, barra de caracteres e painel de confirmação com **Escrever outra**; o Script Hub ganhou pílulas de status, selo AQUI e luz de execução. Nenhum método, opção ou ID mudou. [Central](FEEDBACK-HUB.md) · [Script Hub](SCRIPT-HUB.md).
+
+## Carregar ao abrir e visual moderno · 2.14 / API 2
+
+- `CreateWindow({AutoLoad = true})` aplica ao abrir o save marcado em Configurações (padrão); `false` deixa para `window:ApplyAutoLoad()`.
+- `window:SetAutoLoadConfig(name|nil)`, `window:GetAutoLoadConfig()`, `window:ApplyAutoLoad(options?)`, `window.AutoLoadedConfig`.
+- `Storage` próprio: `GetAutoLoad()` e `SetAutoLoad(name|nil)` opcionais.
+- `CreateWindow({Modern = false})`, `window:SetModern(bool)`, `window:GetModern()`.
+
+[Guia](AUTOLOAD.md).

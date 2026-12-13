@@ -1,0 +1,13 @@
+{
+  "SchemaVersion": 1,
+  "Kind": "RetroBox",
+  "Version": "2.14.0",
+  "APIVersion": 2,
+  "Build": "retrobox-2.14.0",
+  "Channel": "pinned",
+  "Artifact": {
+    "Path": "dist/releases/2.14.0/RetroBox.lua",
+    "SHA256": "609cceba36eb36007a0a153dc5b47376368256a19ca87aaf6eeabe4b6785e9c2",
+    "Bytes": 955734
+  }
+}
